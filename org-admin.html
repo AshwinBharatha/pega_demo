@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon.ico">
+  <title>Log in</title>
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+      src: url('./fonts/Inter-Normal.woff2') format('woff2');
+    }
+
+    body {
+      font: 16px/1.5 'Inter', sans-serif;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px;
+      color: #050505;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font: inherit;
+      box-sizing: border-box;
+    }
+
+    input[type="file"] {
+      padding: 8px 12px;
+      background: #fff;
+    }
+
+    button {
+      font: inherit;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #295ed9;
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #eee;
+      color: #050505;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .org-list-thumb {
+      width: 44px;
+      height: 40px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .org-list-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nav-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .nav-top a {
+      color: #295ed9;
+      text-decoration: none;
+    }
+
+    .required-mark {
+      color: #b42318;
+      font-weight: 600;
+    }
+
+    input:invalid:not(:focus):not(:placeholder-shown),
+    input.field-invalid {
+      border-color: #b42318;
+    }
+
+    .field-hint {
+      font-size: 13px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+  li.org-disabled .org-list-main {
+      opacity: 0.55;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .status-pill.enabled {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .status-pill.disabled {
+      background: #f5f5f5;
+      color: #666;
+    }
+
+    .org-actions {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .org-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid #d4d8e0;
+      background: #fff;
+      color: #3d4553;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .org-edit-btn:hover {
+      background: #f5f7fa;
+      border-color: #b8bec9;
+      color: #050505;
+    }
+
+    .org-edit-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(41, 94, 217, 0.25);
+    }
+
+  .org-edit-btn svg {
+      display: block;
+      pointer-events: none;
+    }
+
+    .edit-org-dialog {
+      border: none;
+      border-radius: 12px;
+      padding: 0;
+      max-width: calc(100vw - 32px);
+      width: 400px;
+      box-shadow: 0 16px 48px rgba(15, 23, 42, 0.18);
+    }
+
+    .edit-org-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .edit-org-dialog form {
+      padding: 20px 22px 22px;
+    }
+
+    .edit-org-dialog h2 {
+      margin: 0 0 1rem;
+      font-size: 1.125rem;
+    }
+
+    .edit-org-logo-preview {
+      display: block;
+      width: 56px;
+      height: 52px;
+      object-fit: contain;
+      margin-bottom: 8px;
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
+      padding: 4px;
+      background: #fff;
+    }
+
+    .edit-org-dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 1.25rem;
+    }
+
+  </style>
+  <link rel="stylesheet" href="./css/portal-login.css" />
+</head>
+
+<body>
+  <section id="portal-login-screen" aria-labelledby="portal-login-title">
+    <div class="portal-login-shell">
+      <div class="portal-login-card">
+        <div class="portal-login-card__header">
+          <h1 id="portal-login-title">Sign in</h1>
+          <p class="portal-login-sub">Enter your credentials to access the application portal.</p>
+        </div>
+        <div class="portal-login-card__body">
+          <form id="portal-login-form" method="post" action="#" autocomplete="on">
+            <div class="portal-login-field">
+              <label for="portal-login-user">Username</label>
+              <input id="portal-login-user" name="username" type="email" placeholder="ABC@company.com"
+                autocomplete="username" required />
+            </div>
+            <div class="portal-login-field">
+              <label for="portal-login-password">Password</label>
+              <input id="portal-login-password" name="password" type="password" placeholder="••••••••"
+                autocomplete="current-password" required />
+            </div>
+            <p id="portal-login-error" class="portal-login-error" hidden role="alert">Invalid username or password.</p>
+            <button type="submit">Log in</button>
+          </form>
+          <a class="portal-login-forgot" href="./forgot-password.html">Forgot password?</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="portal-app-root">
+  <div class="nav-top">
+    <a href="./index.html">← Back to applications</a>
+    <div class="portal-session-menu">
+      <button type="button" class="portal-logout" id="portal-logout" aria-label="Account menu"
+        aria-controls="portal-session-popup" aria-expanded="false" title="Account">
+        <svg class="portal-logout-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </button>
+      <div class="portal-session-popup" id="portal-session-popup" hidden role="menu">
+        <button type="button" class="portal-session-popup__action" id="portal-session-logout" role="menuitem">Log
+          out</button>
+      </div>
+    </div>
+  </div>
+  <h1>Manage Organizations</h1>
+
+  <form id="add-org-form" novalidate>
+    <div class="field">
+      <label for="org-name">Organization name <span class="required-mark" aria-hidden="true">*</span></label>
+      <input
+        id="org-name"
+        type="text"
+        name="org-name"
+        placeholder="eg:ABC"
+        required
+        aria-required="true"
+        autocomplete="off"
+      />
+      <p class="field-hint">Required</p>
+    </div>
+    <div class="field">
+      <label for="org-logo">Organization logo <span class="required-mark" aria-hidden="true">*</span></label>
+      <input
+        id="org-logo"
+        type="file"
+        name="org-logo"
+        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        required
+        aria-required="true"
+      />
+      <p class="field-hint">Required — PNG, JPEG, WebP, or SVG (max 2 MB)</p>
+    </div>
+    <button type="submit">Add</button>
+  </form>
+
+  <h2 style="font-size:1.1rem;margin-top:2rem">Organizations</h2>
+  <p class="field-hint" style="margin-top:-0.5rem;margin-bottom:1rem">
+    Enabled organizations appear in the landing page dropdown. Disabled ones stay saved but are hidden.
+  </p>
+  <ul id="org-list"></ul>
+
+  <dialog id="edit-org-dialog" class="edit-org-dialog">
+    <form id="edit-org-form" method="dialog">
+      <h2>Edit organization</h2>
+      <input type="hidden" id="edit-org-id" />
+      <div class="field">
+        <label for="edit-org-name">Organization name <span class="required-mark" aria-hidden="true">*</span></label>
+        <input id="edit-org-name" type="text" name="edit-org-name" required autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="edit-org-logo">Organization logo</label>
+        <img id="edit-org-logo-preview" class="edit-org-logo-preview" alt="" width="56" height="52" />
+        <input id="edit-org-logo" type="file" name="edit-org-logo"
+          accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+        <p class="field-hint">Optional — leave empty to keep the current logo.</p>
+      </div>
+      <div class="edit-org-dialog-actions">
+        <button type="button" class="secondary" id="edit-org-cancel">Cancel</button>
+        <button type="submit" id="edit-org-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+  </div>
+
+  <script src="./js/app-auth.js"></script>
+  <script>
+    if (!window.UplusAppAuth) {
+      document.write('<script src="./public/js/app-auth.js"><\/script>');
+    }
+  </script>
+  <script>
+    (function loadOrgBranding(then) {
+      var bases = ['./js/', './public/js/', 'js/', 'public/js/'];
+      var i = 0;
+      function tryNext() {
+        if (i >= bases.length) {
+          alert('Could not load organization scripts. Use npm run dev or ensure js/org-branding.js exists.');
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = bases[i++] + 'org-branding.js';
+        s.onload = then;
+        s.onerror = tryNext;
+        document.body.appendChild(s);
+      }
+      tryNext();
+    })(function () {
+      function startOrgAdmin() {
+      const Org = window.UplusOrg;
+      const listEl = document.getElementById('org-list');
+      const form = document.getElementById('add-org-form');
+      const nameInput = document.getElementById('org-name');
+      const logoInput = document.getElementById('org-logo');
+      const editDialog = document.getElementById('edit-org-dialog');
+      const editForm = document.getElementById('edit-org-form');
+      const editOrgIdInput = document.getElementById('edit-org-id');
+      const editNameInput = document.getElementById('edit-org-name');
+      const editLogoInput = document.getElementById('edit-org-logo');
+      const editLogoPreview = document.getElementById('edit-org-logo-preview');
+      const editCancelBtn = document.getElementById('edit-org-cancel');
+      const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+
+      var editIconSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
+      function listLogoSrc(org) {
+        if (org.logoDataUrl) return org.logoDataUrl;
+        return Org.resolveOrgMarkLogoUrl(org.id);
+      }
+
+      function renderList() {
+        listEl.innerHTML = '';
+        Org.getCustomOrganizations().forEach(function (org) {
+          const enabled = Org.isOrgEnabled(org);
+          const li = document.createElement('li');
+          if (!enabled) li.className = 'org-disabled';
+          const main = document.createElement('div');
+          main.className = 'org-list-main';
+          const thumb = document.createElement('img');
+          thumb.className = 'org-list-thumb';
+          thumb.alt = '';
+          thumb.src = listLogoSrc(org);
+          const text = document.createElement('div');
+          const statusClass = enabled ? 'enabled' : 'disabled';
+          const statusLabel = enabled ? 'Enabled' : 'Disabled';
+          text.innerHTML =
+            '<strong>' +
+            org.label +
+            '</strong>' +
+            '<span class="status-pill ' +
+            statusClass +
+            '">' +
+            statusLabel +
+            '</span>';
+          main.appendChild(thumb);
+          main.appendChild(text);
+          li.appendChild(main);
+          const actions = document.createElement('div');
+          actions.className = 'org-actions';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'org-edit-btn';
+          editBtn.setAttribute('aria-label', 'Edit ' + org.label);
+          editBtn.title = 'Edit organization';
+          editBtn.innerHTML = editIconSvg;
+          editBtn.addEventListener('click', function () {
+            openEditDialog(org);
+          });
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'secondary';
+          toggleBtn.textContent = enabled ? 'Disable' : 'Enable';
+          toggleBtn.addEventListener('click', function () {
+            if (!Org.setOrganizationEnabled(org.id, !enabled)) {
+              alert('Could not update organization.');
+              return;
+            }
+            renderList();
+          });
+          actions.appendChild(editBtn);
+          actions.appendChild(toggleBtn);
+          li.appendChild(actions);
+          listEl.appendChild(li);
+        });
+      }
+
+      function openEditDialog(org) {
+        editOrgIdInput.value = org.id;
+        editNameInput.value = org.label;
+        editLogoPreview.src = listLogoSrc(org);
+        editLogoInput.value = '';
+        if (editDialog.showModal) {
+          editDialog.showModal();
+        }
+        editNameInput.focus();
+      }
+
+      function saveOrganizationEdit() {
+        const id = editOrgIdInput.value;
+        const label = editNameInput.value.trim();
+        if (!id || !label) {
+          editNameInput.setCustomValidity('Organization name is required.');
+          editNameInput.reportValidity();
+          return;
+        }
+        editNameInput.setCustomValidity('');
+        const file = editLogoInput.files && editLogoInput.files[0];
+        function applyPatch(logoDataUrl) {
+          const patch = { label: label };
+          if (logoDataUrl) patch.logoDataUrl = logoDataUrl;
+          if (!Org.updateOrganization(id, patch)) {
+            alert('Could not save changes.');
+            return;
+          }
+          if (editDialog.close) editDialog.close();
+          renderList();
+        }
+        if (file) {
+          readLogoFile(file)
+            .then(applyPatch)
+            .catch(function (err) {
+              alert(err.message || 'Invalid image.');
+            });
+        } else {
+          applyPatch(null);
+        }
+      }
+
+      if (editCancelBtn) {
+        editCancelBtn.addEventListener('click', function () {
+          if (editDialog.close) editDialog.close();
+        });
+      }
+
+      if (editForm) {
+        editForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          saveOrganizationEdit();
+        });
+      }
+
+      if (editLogoInput && editLogoPreview) {
+        editLogoInput.addEventListener('change', function () {
+          const file = editLogoInput.files && editLogoInput.files[0];
+          if (!file) return;
+          readLogoFile(file)
+            .then(function (dataUrl) {
+              editLogoPreview.src = dataUrl;
+            })
+            .catch(function (err) {
+              alert(err.message || 'Invalid image.');
+              editLogoInput.value = '';
+            });
+        });
+      }
+
+      function readLogoFile(file) {
+        return new Promise(function (resolve, reject) {
+          if (!file || !file.type.startsWith('image/')) {
+            reject(new Error('Please choose an image file.'));
+            return;
+          }
+          if (file.size > MAX_LOGO_BYTES) {
+            reject(new Error('Image must be 2 MB or smaller.'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function () {
+            resolve(reader.result);
+          };
+          reader.onerror = function () {
+            reject(new Error('Could not read the image file.'));
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function validateForm() {
+        nameInput.setCustomValidity('');
+        logoInput.setCustomValidity('');
+        nameInput.classList.remove('field-invalid');
+        logoInput.classList.remove('field-invalid');
+
+        const label = nameInput.value.trim();
+        const file = logoInput.files && logoInput.files[0];
+
+        if (!label) {
+          nameInput.setCustomValidity('Organization name is required.');
+          nameInput.classList.add('field-invalid');
+        }
+        if (!file) {
+          logoInput.setCustomValidity('Organization logo is required.');
+          logoInput.classList.add('field-invalid');
+        }
+
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return false;
+        }
+        return { label: label, file: file };
+      }
+
+      nameInput.addEventListener('input', function () {
+        nameInput.setCustomValidity('');
+        nameInput.classList.remove('field-invalid');
+      });
+      logoInput.addEventListener('change', function () {
+        logoInput.setCustomValidity('');
+        logoInput.classList.remove('field-invalid');
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const valid = validateForm();
+        if (!valid) return;
+        const label = valid.label;
+        const file = valid.file;
+        const id = Org.slugify(label);
+        if (!id || id === 'uplus') {
+          alert('Choose a valid organization name.');
+          return;
+        }
+        const custom = Org.getCustomOrganizations();
+        if (custom.some(function (o) { return o.id === id; })) {
+          alert('That organization already exists.');
+          return;
+        }
+        readLogoFile(file)
+          .then(function (logoDataUrl) {
+            custom.push({
+              id: id,
+              label: label,
+              logoDataUrl: logoDataUrl,
+              enabled: true,
+            });
+            if (!Org.saveCustomOrganizations(custom)) {
+              alert('Could not save organization. The image may be too large for browser storage — try a smaller file.');
+              return;
+            }
+            Org.setSelectedOrgId(id);
+            nameInput.value = '';
+            logoInput.value = '';
+            renderList();
+          })
+          .catch(function (err) {
+            alert(err.message || 'Invalid image.');
+          });
+      });
+
+      renderList();
+      }
+
+      if (window.UplusAppAuth) {
+        UplusAppAuth.initLanding({
+          titleLogin: 'Log in',
+          titleAuthed: 'Manage Organizations',
+          onAuthenticated: startOrgAdmin,
+        });
+      } else {
+        startOrgAdmin();
+      }
+    });
+  </script>
+</body>
+
+</html>
